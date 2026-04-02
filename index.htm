@@ -3,135 +3,124 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>物理實驗室：角動量守恆</title>
+    <title>角動量實驗室</title>
     
     <meta name="mobile-web-app-capable" content="yes">
-    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22角動量演示%22,%22display%22:%22standalone%22}">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzBmMTcyYSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iNTAiIHI9IjMwIiBmaWxsPSJub25lIiBzdHJva2U9IiMzOGJkZjgiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWRhc2hhcnJheT0iNCA0Ii8+PGNpcmNsZSBjeD0iODAiIGN5PSI1MCIgcj0iOCIgZmlsbD0iI2ZiOTIzYyIvPjwvc3ZnPg==">
+    <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22角動量實驗室%22,%22short_name%22:%22角動量%22,%22display%22:%22standalone%22,%22icons%22:[{%22src%22:%22data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iIzBmMTcyYSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iNTAiIHI9IjMwIiBmaWxsPSJub25lIiBzdHJva2U9IiMzOGJkZjgiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWRhc2hhcnJheT0iNCA0Ii8+PGNpcmNsZSBjeD0iODAiIGN5PSI1MCIgcj0iOCIgZmlsbD0iI2ZiOTIzYyIvPjwvc3ZnPg==%22,%22sizes%22:%22192x192%22,%22type%22:%22image/svg+xml%22}]}">
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     
     <style>
-        body { font-family: system-ui; background: #0f172a; color: white; margin: 0; padding: 15px; display: flex; flex-direction: column; align-items: center; }
-        .container { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; width: 100%; max-width: 1100px; }
-        .panel { background: #1e293b; padding: 20px; border-radius: 16px; border: 1px solid #334155; flex: 1; min-width: 320px; box-sizing: border-box; }
-        canvas { background: #020617; border-radius: 12px; width: 100%; touch-action: none; }
-        .controls label { display: block; margin: 15px 0 5px; font-size: 14px; color: #94a3b8; }
-        input[type=range] { width: 100%; height: 30px; accent-color: #38bdf8; cursor: pointer; }
-        .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 15px; }
-        .stat-box { background: #0f172a; padding: 10px; border-radius: 8px; border: 1px solid #334155; text-align: center; }
-        .stat-label { font-size: 11px; color: #64748b; }
-        .stat-value { font-family: monospace; font-size: 1.2rem; color: #38bdf8; }
-        .formula-box { background: #334155; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 0.9rem; line-height: 1.6; }
+        body { font-family: system-ui; background: #0f172a; color: white; margin: 0; padding: 10px; display: flex; flex-direction: column; align-items: center; }
+        .container { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; width: 100%; max-width: 900px; }
+        /* 縮小展示區面板 */
+        .panel-viz { background: #1e293b; padding: 15px; border-radius: 12px; border: 1px solid #334155; flex: 1; min-width: 300px; max-width: 400px; }
+        .panel-ctrl { background: #1e293b; padding: 15px; border-radius: 12px; border: 1px solid #334155; flex: 1.2; min-width: 300px; }
+        /* 縮小畫布尺寸 */
+        canvas#simCanvas { background: #020617; border-radius: 8px; width: 100%; height: 300px; }
+        .controls label { display: block; margin: 10px 0 3px; font-size: 13px; color: #94a3b8; }
+        input[type=range] { width: 100%; height: 25px; accent-color: #38bdf8; }
+        .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+        .stat-box { background: #0f172a; padding: 8px; border-radius: 6px; border: 1px solid #334155; text-align: center; }
+        .stat-label { font-size: 10px; color: #64748b; }
+        .stat-value { font-family: monospace; font-size: 1.1rem; color: #38bdf8; }
+        #historyChart { height: 140px !important; }
     </style>
 </head>
 <body>
 
-    <h2 style="color: #38bdf8; margin: 0 0 15px 0;">角動量守恆：解析公式驅動版</h2>
+    <h3 style="color: #38bdf8; margin: 5px 0 10px 0;">角動量守恆演示</h3>
 
     <div class="container">
-        <div class="panel">
-            <canvas id="simCanvas" width="400" height="400"></canvas>
+        <div class="panel-viz">
+            <canvas id="simCanvas" width="300" height="300"></canvas>
             <div class="stat-grid">
                 <div class="stat-box"><div class="stat-label">半徑 \( r \) (m)</div><div id="valR" class="stat-value">--</div></div>
                 <div class="stat-box"><div class="stat-label">角速度 \( \omega \) (rad/s)</div><div id="valW" class="stat-value">--</div></div>
-                <div class="stat-box"><div class="stat-label">角動量 \( L \) (kg·m²/s)</div><div id="valL" class="stat-value" style="color:#fb923c">--</div></div>
-                <div class="stat-box"><div class="stat-label">向心力 \( F_c \) (N)</div><div id="valFc" class="stat-value" style="color:#f87171">--</div></div>
+                <div class="stat-box" style="grid-column: span 2; border-color: #fb923c33;">
+                    <div class="stat-label">角動量 \( L \) (kg·m²/s)</div><div id="valL" class="stat-value" style="color:#fb923c">--</div>
+                </div>
             </div>
         </div>
 
-        <div class="panel controls">
-            <div class="formula-box">
-                目標平衡半徑公式：<br>
-                \( r = \sqrt[3]{\frac{L^2}{m \cdot T}} \)
+        <div class="panel-ctrl">
+            <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px; border-left: 3px solid #38bdf8; padding-left: 8px;">
+                \( r = (L^2 / mT)^{1/3} \)
             </div>
             
-            <label>1. 設定質量 \( m \) (kg): <span id="labelM">2.0</span></label>
-            <input type="range" id="inputM" min="0.5" max="10" value="2.0" step="0.1">
+            <label>質量 \( m \): <span id="labelM">2.0</span> kg</label>
+            <input type="range" id="inputM" min="0.5" max="5.0" value="2.0" step="0.1">
 
-            <label style="color:#f87171; font-weight:bold;">2. 控制繩子拉力 \( T \) (N): <span id="labelT">50</span></label>
-            <input type="range" id="inputT" min="10" max="1000" value="50" step="10">
+            <label style="color:#f87171;">繩子拉力 \( T \): <span id="labelT">50</span> N</label>
+            <input type="range" id="inputT" min="10" max="800" value="50" step="5">
             
-            <div style="height: 180px; margin-top: 20px;">
+            <div style="margin-top: 15px;">
                 <canvas id="historyChart"></canvas>
             </div>
-            <p style="font-size: 12px; color: #64748b; margin-top: 10px;">
-                * 註：改變張力時，\( r \) 會依解析解平滑移動，保持 \( L \) 恆定。
-            </p>
+            <button onclick="resetSim()" style="width:100%; margin-top:10px; padding:10px; border-radius:6px; border:none; background:#38bdf8; color:#0f172a; font-weight:bold; cursor:pointer;">重設實驗</button>
         </div>
     </div>
 
     <script>
         const canvas = document.getElementById('simCanvas');
         const ctx = canvas.getContext('2d');
-        
-        // 物理常數
-        let m = 2.0;
-        let T = 50.0;
-        const L = 15.0; // 固定角動量，作為實驗基準
-        
-        let currentR = 1.0; // 當前動畫顯示的半徑
-        let angle = 0;
+        let m = 2.0, T = 50.0, L = 15.0, currentR = 1.0, angle = 0;
 
         const chartCtx = document.getElementById('historyChart').getContext('2d');
         const chart = new Chart(chartCtx, {
             type: 'line',
-            data: { labels: Array(50).fill(''), datasets: [{ label: '半徑 r (m)', data: [], borderColor: '#38bdf8', borderWidth: 2, pointRadius: 0 }] },
-            options: { responsive: true, maintainAspectRatio: false, animation: false, scales: { y: { min: 0, max: 2.5 } } }
+            data: { labels: Array(30).fill(''), datasets: [{ label: '半徑 r', data: [], borderColor: '#38bdf8', borderWidth: 2, pointRadius: 0 }] },
+            options: { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { display: false } } }
         });
 
+        function resetSim() { currentR = 1.0; angle = 0; chart.data.datasets[0].data = []; }
+
         function update() {
-            // 1. 根據公式計算「理論平衡半徑」
-            // r = (L^2 / (m * T))^(1/3)
+            // 解析解驅動：直接計算理論半徑
             const targetR = Math.pow((L * L) / (m * T), 1/3);
+            
+            // 平滑過渡動畫 (避免瞬間跳動)
+            currentR += (targetR - currentR) * 0.12;
 
-            // 2. 讓動畫平滑趨近理論值 (而非數值積分)，消除抖動
-            currentR += (targetR - currentR) * 0.1;
-
-            // 3. 根據當前半徑算出角速度 (確保 L 絕對守恆)
-            // w = L / (m * r^2)
+            // 嚴格遵守守恆定律計算 w
             const w = L / (m * currentR * currentR);
-            angle += w * 0.016; // 0.016s 為每幀時間
+            angle += w * 0.016;
 
             draw(currentR, angle);
-            updateUI(currentR, w, T);
+            updateUI(currentR, w);
             requestAnimationFrame(update);
         }
 
         function draw(r, a) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             const cx = canvas.width/2, cy = canvas.height/2;
-            const scale = 100; // 縮放比例：1m = 100px
+            const scale = 80; // 1m = 80px
 
-            // 畫中心洞
+            // 中心孔
             ctx.fillStyle = '#475569';
-            ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI*2); ctx.fill();
 
-            // 質點座標
             const px = cx + Math.cos(a) * r * scale;
             const py = cy + Math.sin(a) * r * scale;
 
-            // 畫繩子
+            // 繩子
             ctx.strokeStyle = '#64748b';
-            ctx.setLineDash([5, 5]); // 虛線模擬繩子感
             ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
-            ctx.setLineDash([]);
 
-            // 畫質點
+            // 質點
             ctx.fillStyle = '#fb923c';
-            ctx.shadowBlur = 15; ctx.shadowColor = '#fb923c';
-            ctx.beginPath(); ctx.arc(px, py, 8 + m, 0, Math.PI*2); ctx.fill();
-            ctx.shadowBlur = 0;
+            ctx.beginPath(); ctx.arc(px, py, 6 + m, 0, Math.PI*2); ctx.fill();
         }
 
-        function updateUI(r, w, currentT) {
+        function updateUI(r, w) {
             document.getElementById('valR').innerText = r.toFixed(3);
             document.getElementById('valW').innerText = w.toFixed(2);
             document.getElementById('valL').innerText = L.toFixed(2);
-            document.getElementById('valFc').innerText = (m * r * w * w).toFixed(1);
         }
 
-        // 監聽控制項
         document.getElementById('inputT').oninput = (e) => {
             T = parseFloat(e.target.value);
             document.getElementById('labelT').innerText = T;
@@ -141,12 +130,11 @@
             document.getElementById('labelM').innerText = m.toFixed(1);
         };
 
-        // 圖表紀錄
         setInterval(() => {
             chart.data.datasets[0].data.push(currentR);
-            if(chart.data.datasets[0].data.length > 50) chart.data.datasets[0].data.shift();
+            if(chart.data.datasets[0].data.length > 30) chart.data.datasets[0].data.shift();
             chart.update('none');
-        }, 100);
+        }, 200);
 
         update();
     </script>
