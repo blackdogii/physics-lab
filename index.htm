@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>物理實驗室：角動量守恆</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: white; display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .container { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 1000px; width: 100%; }
+        .panel { background: #1e293b; padding: 20px; border-radius: 12px; border: 1px solid #334155; }
+        canvas { background: #000; border-radius: 50%; border: 2px solid #334155; margin-bottom: 20px; }
+        .controls label { display: block; margin: 10px 0 5px; font-size: 14px; color: #94a3b8; }
+        input[type=range] { width: 100%; cursor: pointer; }
+        .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 15px; }
+        .stat-box { background: #0f172a; padding: 10px; border-radius: 8px; text-align: center; }
+        .stat-label { font-size: 12px; color: #64748b; }
+        .stat-value { font-family: monospace; font-size: 18px; color: #38bdf8; }
+        #chart-container { height: 200px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <h1 style="color: #38bdf8; margin-bottom: 5px;">角動量守恆演示</h1>
+    <p style="color: #64748b; margin-bottom: 30px;">公式：$L = m \cdot r^2 \cdot \omega$ (保持常數)</p>
+
+    <div class="container">
+        <div class="panel" style="text-align: center;">
+            <canvas id="simCanvas" width="300" height="300"></canvas>
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-label">角動量 $L$</div>
+                    <div id="valL" class="stat-value" style="color: #fb923c;">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">角速度 $\omega$</div>
+                    <div id="valW" class="stat-value">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel controls">
+            <label>旋轉半徑 ($r$): <span id="labelR">100</span> px</label>
+            <input type="range" id="inputR" min="30" max="140" value="100">
+
+            <label>質點質量 ($m$): <span id="labelM">2</span></label>
+            <input type="range" id="inputM" min="1" max="5" value="2" step="0.5">
+
+            <div id="chart-container">
+                <canvas id="historyChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('simCanvas');
+        const ctx = canvas.getContext('2d');
+        const inputR = document.getElementById('inputR');
+        const inputM = document.getElementById('inputM');
+        
+        let r = 100;
+        let m = 2;
+        let w = 0.05; // 角速度
+        let angle = 0;
+        let L = m * r * r * w; // 初始角動量
+
+        // 初始化圖表
+        const chartCtx = document.getElementById('historyChart').getContext('2d');
+        const chart = new Chart(chartCtx, {
+            type: 'line',
+            data: { labels: Array(20).fill(''), datasets: [{ label: '角動量 L', data: [], borderColor: '#fb923c', borderWidth: 2, pointRadius: 0 }] },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 2500 } } }
+        });
+
+        function update() {
+            // 物理更新：保持 L 不變，根據新的 r 計算新的 w
+            // w = L / (m * r^2)
+            w = L / (m * Math.pow(r, 2));
+            angle += w;
+
+            // 繪圖
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#334155';
+            ctx.beginPath(); ctx.arc(150, 150, r, 0, Math.PI*2); ctx.stroke(); // 軌道
+
+            const x = 150 + Math.cos(angle) * r;
+            const y = 150 + Math.sin(angle) * r;
+
+            ctx.fillStyle = '#fb923c';
+            ctx.beginPath(); ctx.arc(x, y, 5 + m*2, 0, Math.PI*2); ctx.fill(); // 質點
+
+            document.getElementById('valL').innerText = Math.round(L);
+            document.getElementById('valW').innerText = w.toFixed(3);
+
+            requestAnimationFrame(update);
+        }
+
+        // 監聽輸入
+        inputR.oninput = (e) => {
+            r = Number(e.target.value);
+            document.getElementById('labelR').innerText = r;
+        };
+        inputM.oninput = (e) => {
+            m = Number(e.target.value);
+            document.getElementById('labelM').innerText = m;
+            L = m * Math.pow(r, 2) * w; // 假設改變質量時重新建立平衡點
+        };
+
+        // 每秒紀錄一次數據到圖表
+        setInterval(() => {
+            chart.data.datasets[0].data.push(L);
+            if(chart.data.datasets[0].data.length > 20) chart.data.datasets[0].data.shift();
+            chart.update('none');
+        }, 500);
+
+        update();
+    </script>
+</body>
+</html>
